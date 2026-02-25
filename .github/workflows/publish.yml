@@ -1,0 +1,33 @@
+name: Publicar Librería Angular
+
+on:
+  push:
+    branches:
+      - main # Se activa al hacer push a main
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout del código
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Compilar Librería
+        run: npx ng build ui-components --configuration production
+
+      - name: Publicar en npm
+        run: |
+          cd dist/ui-components
+          npm publish --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
